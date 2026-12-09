@@ -108,18 +108,19 @@ let busy=false;
 const reviewToggle=document.getElementById('review-toggle');
 reviewToggle.addEventListener('click',()=>{const expanded=stage.classList.toggle('show-all-replies');reviewToggle.setAttribute('aria-expanded',String(expanded));reviewToggle.textContent=expanded?'Show selected reply only':'Show all replies';});
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-async function move(element,frames,duration=440){if(reduced()){Object.assign(element.style,frames[frames.length-1]);return;}const animation=element.animate(frames,{duration,easing:'cubic-bezier(.22,.68,.25,1)',fill:'forwards'});try{await animation.finished;Object.assign(element.style,frames[frames.length-1]);}finally{animation.cancel();}}
+async function move(element,frames){Object.assign(element.style,frames[frames.length-1]);}
+
 function position(){return questionView.getBoundingClientRect();}
 function slideFrom(old,duration){const now=position();return move(questionView,[{transform:'translate('+ (old.left-now.left)+'px,'+(old.top-now.top)+'px)',opacity:'1'},{transform:'translate(0px,0px)',opacity:'1'}],duration);}
 form.addEventListener('change',()=>{check.disabled=busy||!radios.some(r=>r.checked)});
 form.addEventListener('submit',async event=>{event.preventDefault();const selected=radios.find(r=>r.checked);if(!selected||busy||stage.classList.contains('review-mode'))return;busy=true;check.disabled=true;check.textContent='Answer submitted';panel.setAttribute('aria-busy','true');panel.style.minHeight=panel.offsetHeight+'px';
 const correct=selected.value==='A',response=responses[selected.value];radios.forEach(r=>r.disabled=true);document.getElementById('result-label').textContent=correct?'Correct · Reply A':'Not quite · Reply '+selected.value;document.getElementById('feedback-title').textContent=response.title;document.getElementById('feedback-copy').textContent=response.text;document.getElementById('takeaway').hidden=!correct;document.getElementById('completion').hidden=!correct;retry.textContent=correct?'Practise again':'Try again';
-const old=position();stage.classList.add('review-mode');if(matchMedia('(max-width:1050px)').matches)document.getElementById('activity-title').textContent='Your selected reply';await Promise.all([slideFrom(old,620),move(backdrop,[{transform:'translateX(0)'},{transform:'translateX(-9%)'}],620)]);
-feedback.style.transform='translateX(60px)';feedback.style.opacity='0';feedback.hidden=false;await move(feedback,[{transform:'translateX(60px)',opacity:'0'},{transform:'translateX(0)',opacity:'1'}],360);busy=false;panel.removeAttribute('aria-busy');feedback.focus({preventScroll:true});feedback.scrollIntoView({behavior:reduced()?'instant':'smooth',block:'nearest'});
+const old=position();stage.classList.add('review-mode');if(matchMedia('(max-width:1050px)').matches)document.getElementById('activity-title').textContent='Your selected reply';await Promise.all([slideFrom(old,620),move(backdrop,[{transform:'translateX(0)'},{transform:'translateX(0)'}],620)]);
+feedback.style.transform='translateX(60px)';feedback.style.opacity='0';feedback.hidden=false;await move(feedback,[{transform:'translateX(60px)',opacity:'0'},{transform:'translateX(0)',opacity:'1'}],360);busy=false;panel.removeAttribute('aria-busy');feedback.focus({preventScroll:true});feedback.scrollIntoView({behavior:'instant',block:'nearest'});
 });
 retry.addEventListener('click',async()=>{if(busy)return;busy=true;retry.disabled=true;panel.setAttribute('aria-busy','true');feedback.inert=true;
 await move(feedback,[{transform:'translateX(0)',opacity:'1'},{transform:'translateX(60px)',opacity:'0'}],300);feedback.hidden=true;const old=position();stage.classList.remove('review-mode','show-all-replies');reviewToggle.setAttribute('aria-expanded','false');reviewToggle.textContent='Show all replies';document.getElementById('activity-title').textContent='What would you say next?';form.reset();radios.forEach(r=>r.disabled=false);check.disabled=true;check.textContent='Check my answer';
-await Promise.all([slideFrom(old,620),move(backdrop,[{transform:'translateX(-9%)'},{transform:'translateX(0)'}],620)]);
+await Promise.all([slideFrom(old,620),move(backdrop,[{transform:'translateX(0)'},{transform:'translateX(0)'}],620)]);
 feedback.inert=false;retry.disabled=false;busy=false;panel.style.minHeight='';panel.removeAttribute('aria-busy');radios[0].focus({preventScroll:true});questionView.scrollIntoView({behavior:reduced()?'instant':'smooth',block:'nearest'});
 });
 })();
